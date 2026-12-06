@@ -29,13 +29,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        watcher = PasteboardWatcher(store: history) { [prefs] in prefs.filter }
+        watcher = PasteboardWatcher(store: history)
         paster = Paster(history: history, watcher: watcher, prefs: prefs)
         popup = PopupController(history: history, snippets: snippets, paster: paster, commands: .init(
             clearHistory: { [weak self] in self?.confirmClearHistory() },
             editSnippets: { [weak self] in self?.showSnippetEditor() },
             settings: { [weak self] in self?.showSettings() }))
-        watcher.onSecureInputStuck = { [weak self] holder in self?.warnSecureInput(holder) }
         watcher.start()
         installMainMenu()
         prefs.$showMenuBarIcon
@@ -158,11 +157,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowItem.submenu = window
         main.addItem(windowItem)
         NSApp.mainMenu = main
-    }
-
-    private func warnSecureInput(_ holder: String?) {
-        Alert.run("Dclip isn't recording copies right now",
-                  "Secure keyboard input is on\(holder.map { " (held by \($0))" } ?? ""), so Dclip skips everything you copy — that's how it keeps passwords out. This normally lasts only while a password field is focused. If it keeps happening, the app above may have \"Secure Keyboard Entry\" turned on.")
     }
 
     // MARK: Actions & alerts

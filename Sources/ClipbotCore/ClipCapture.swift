@@ -13,8 +13,7 @@ public struct CapturedClip: Codable, Sendable, Equatable {
     public let searchText: String
 }
 
-/// Turns pasteboard items into a clip. Call only after `SecretFilter` has passed on the items'
-/// types — this reads data.
+/// Turns pasteboard items into a clip.
 public enum ClipCapture {
     /// Clipy's stored types: string, RTF, RTFD, PDF, images (TIFF/PNG), file names, URL.
     public static let storedTypes: [NSPasteboard.PasteboardType] = [.string, .rtf, .rtfd, .pdf, .tiff, .png, .URL]

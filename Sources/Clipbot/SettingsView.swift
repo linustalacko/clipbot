@@ -12,10 +12,8 @@ struct SettingsView: View {
     let onRecording: (Bool) -> Void
 
     @State private var loginStatus = SMAppService.mainApp.status
-    @State private var secureInput = SecureInput.isOn
     @State private var axTrusted = Permissions.accessibilityTrusted
     @State private var pbAccess = Permissions.pasteboardAccess
-    @State private var selectedIgnored: String?
     private let refresh = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -44,35 +42,6 @@ struct SettingsView: View {
                 permissionRow("Clipboard access", ok: pbAccess == .allowed,
                               detail: pbAccess == .ask ? "macOS will ask each time" : nil,
                               action: Permissions.openPrivacySettings)
-                if secureInput {
-                    Label("Secure keyboard input is on — copies aren't recorded until it's off.", systemImage: "lock.fill")
-                        .foregroundStyle(.orange)
-                }
-            }
-
-            Section {
-                List(selection: $selectedIgnored) {
-                    ForEach(prefs.ignoredBundleIDs, id: \.self) { id in
-                        Text(appName(id)).tag(id)
-                    }
-                }
-                .frame(minHeight: 110)
-                HStack {
-                    Button("Add App…", action: addIgnoredApp)
-                    Button("Remove") {
-                        prefs.ignoredBundleIDs.removeAll { $0 == selectedIgnored }
-                        selectedIgnored = nil
-                    }.disabled(selectedIgnored == nil)
-                    Spacer()
-                    Button("Restore Defaults") {
-                        prefs.ignoredBundleIDs = Array(Set(prefs.ignoredBundleIDs).union(SecretFilter.defaultIgnoredBundleIDs)).sorted()
-                    }
-                }
-            } header: {
-                Text("Never record copies from")
-            } footer: {
-                Text("Copies that password managers mark as passwords (1Password, Apple Passwords and others that follow the standard) are always skipped. Copies made in the apps above are skipped, and so is anything copied while a password field has focus.")
-                    .foregroundStyle(.secondary)
             }
 
             Section {
@@ -89,7 +58,6 @@ struct SettingsView: View {
             axTrusted = Permissions.accessibilityTrusted
             pbAccess = Permissions.pasteboardAccess
             loginStatus = SMAppService.mainApp.status
-            secureInput = SecureInput.isOn
         }
     }
 
@@ -117,20 +85,5 @@ struct SettingsView: View {
             Text(title)
             if let detail { Text(detail).foregroundStyle(.secondary) }
         }
-    }
-
-    private func appName(_ bundleID: String) -> String {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }
-        return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
-    }
-
-    private func addIgnoredApp() {
-        let panel = NSOpenPanel()
-        panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.allowedContentTypes = [.application]
-        panel.allowsMultipleSelection = true
-        guard panel.runModal() == .OK else { return }
-        let ids = panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier }
-        prefs.ignoredBundleIDs = Array(Set(prefs.ignoredBundleIDs).union(ids)).sorted()
     }
 }

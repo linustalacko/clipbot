@@ -1,7 +1,7 @@
 // ClipReader: Dclip's isolated clipboard reader (XPC service).
 //
 // The only process that touches untrusted clipboard data. It reads the general pasteboard, runs
-// the full record-or-drop gate (marker types, ignored apps, secret patterns), builds previews and
+// the record gate (secret patterns), builds previews and
 // thumbnails, and returns a checked result. Any system parser that hangs or crashes takes down
 // only this process: the watchdog exits it, launchd starts a fresh one on the next request, and
 // Dclip drops that one copy.
