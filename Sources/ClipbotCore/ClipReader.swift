@@ -13,16 +13,8 @@ import AppKit
 public struct ReadRequest: Codable, Equatable, Sendable {
     /// The change Dclip saw; the helper refuses to read if the clipboard has moved on.
     public let changeCount: Int
-    public let secureInput: Bool
-    public let sourceBundleIDs: [String]
-    public let ignoredBundleIDs: [String]
 
-    public init(changeCount: Int, secureInput: Bool, sourceBundleIDs: [String], ignoredBundleIDs: [String]) {
-        self.changeCount = changeCount
-        self.secureInput = secureInput
-        self.sourceBundleIDs = sourceBundleIDs
-        self.ignoredBundleIDs = ignoredBundleIDs
-    }
+    public init(changeCount: Int) { self.changeCount = changeCount }
 
     public func encoded() throws -> Data { try JSONEncoder().encode(self) }
     public static func decode(_ d: Data) throws -> ReadRequest { try JSONDecoder().decode(ReadRequest.self, from: d) }
@@ -43,11 +35,8 @@ public enum ClipReaderCore {
     /// The helper's whole job for one change.
     public static func handle(_ req: ReadRequest, pasteboard pb: NSPasteboard) -> ReadResponse {
         guard pb.changeCount == req.changeCount else { return ReadResponse(result: nil) }
-        let items = pb.pasteboardItems ?? []
-        let result = ClipGate.evaluate(items: items, secureInput: req.secureInput,
-                                       sourceBundleIDs: Set(req.sourceBundleIDs),
-                                       filter: SecretFilter(ignoredBundleIDs: Set(req.ignoredBundleIDs)))
-        // Changed mid-read: the data may not match the types that were checked.
+        let result = ClipGate.evaluate(items: pb.pasteboardItems ?? [])
+        // Changed mid-read: the data may belong to a later copy.
         guard pb.changeCount == req.changeCount else { return ReadResponse(result: nil) }
         return ReadResponse(result: result)
     }

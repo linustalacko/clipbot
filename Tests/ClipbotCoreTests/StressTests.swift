@@ -129,8 +129,7 @@ final class CaptureStressTests: PasteboardTestCase {
                 if i % 3 == 0 { item.setData(mutate(base[.string]!, &rng), forType: .string) }
                 pb.clearContents()
                 pb.writeObjects([item])
-                let filter = SecretFilter(ignoredBundleIDs: [])
-                _ = ClipGate.evaluate(items: pb.pasteboardItems ?? [], secureInput: false, sourceBundleIDs: [], filter: filter)
+                _ = ClipGate.evaluate(items: pb.pasteboardItems ?? [])
             }
         }
     }

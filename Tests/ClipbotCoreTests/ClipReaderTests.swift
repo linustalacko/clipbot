@@ -4,10 +4,7 @@ import XCTest
 
 /// The logic the isolated ClipReader helper runs, tested in-process on a private pasteboard.
 final class ClipReaderTests: PasteboardTestCase {
-    func request(secureInput: Bool = false, sources: [String] = ["com.apple.TextEdit"]) -> ReadRequest {
-        ReadRequest(changeCount: pb.changeCount, secureInput: secureInput, sourceBundleIDs: sources,
-                    ignoredBundleIDs: Array(SecretFilter.defaultIgnoredBundleIDs))
-    }
+    func request() -> ReadRequest { ReadRequest(changeCount: pb.changeCount) }
 
     func testRecordsAPlainCopy() {
         pb.setString("hello", forType: .string)
@@ -15,11 +12,7 @@ final class ClipReaderTests: PasteboardTestCase {
         XCTAssertEqual(clip.preview, "hello")
     }
 
-    func testAppliesTheSameDropRulesAsTheGate() {
-        pb.setString("x", forType: .string)
-        XCTAssertEqual(ClipReaderCore.handle(request(secureInput: true), pasteboard: pb).result, .dropped(.secureInput))
-        XCTAssertEqual(ClipReaderCore.handle(request(sources: ["com.1password.1password"]), pasteboard: pb).result, .dropped(.ignoredApp))
-        pb.clearContents()
+    func testAppliesTheSameRulesAsTheGate() {
         pb.setString("AKIAIOSFODNN7EXAMPLE", forType: .string)
         guard case .recordBriefly? = ClipReaderCore.handle(request(), pasteboard: pb).result else { return XCTFail() }
     }

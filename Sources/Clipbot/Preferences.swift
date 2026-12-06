@@ -9,7 +9,6 @@ final class Preferences: ObservableObject {
     @Published var shortcuts: [ShortcutSlot: Shortcut] {
         didSet { for (slot, s) in shortcuts where oldValue[slot] != s { d.set(try? JSONEncoder().encode(s), forKey: slot.defaultsKey) } }
     }
-    @Published var ignoredBundleIDs: [String] { didSet { d.set(ignoredBundleIDs, forKey: "ignoredBundleIDs") } }
     @Published var showMenuBarIcon: Bool { didSet { d.set(showMenuBarIcon, forKey: "showMenuBarIcon") } }
 
     var hasConfiguredLoginItem: Bool {
@@ -35,10 +34,6 @@ final class Preferences: ObservableObject {
         shortcuts = Dictionary(uniqueKeysWithValues: ShortcutSlot.allCases.map { slot in
             (slot, d.data(forKey: slot.defaultsKey).flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) } ?? slot.defaultValue)
         })
-        ignoredBundleIDs = d.stringArray(forKey: "ignoredBundleIDs") ?? SecretFilter.defaultIgnoredBundleIDs.sorted()
         showMenuBarIcon = d.object(forKey: "showMenuBarIcon") as? Bool ?? true
     }
-
-    var filter: SecretFilter { SecretFilter(ignoredBundleIDs: Set(ignoredBundleIDs)) }
-
 }
